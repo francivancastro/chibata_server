@@ -1,5 +1,8 @@
 flexbot.pro {
 	encode gzip
+	# links rastreados: /r/<slug> vira a rota da API; o c fica por último para o visitante não trocá-lo
+	@link path_regexp slug ^/r/([a-z0-9-]{3,40})/?$
+	rewrite @link /php-seed/r?{query}&c={re.slug.1}
 	reverse_proxy apache:80
 }
 
