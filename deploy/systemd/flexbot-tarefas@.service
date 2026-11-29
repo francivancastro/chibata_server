@@ -6,5 +6,6 @@ Requires=docker.service
 [Service]
 Type=oneshot
 # www-data: arquivos de log criados aqui continuam graváveis pelo Apache
-ExecStart=/usr/bin/docker compose -f /opt/chibata/docker-compose.yml exec -T -u www-data apache php /var/www/html/php-seed/bin/tarefas.php %i
+ExecStart=/usr/bin/docker compose -f /opt/chibata/docker-compose.yml exec -T -u www-data apache timeout 280 php /var/www/html/php-seed/bin/tarefas.php %i
+# o timeout de dentro encerra o PHP; este só cobre o cliente do docker
 TimeoutStartSec=300
