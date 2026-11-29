@@ -1,5 +1,14 @@
+{
+	# domínios dos clientes: certificado só para domínio que provou a posse
+	on_demand_tls {
+		ask http://apache:80/php-seed/dominio/permitido
+	}
+}
+
 flexbot.pro {
 	encode gzip
+	# só o bloco dos domínios dos clientes escreve este cabeçalho
+	request_header -X-Flexbot-Dominio
 	# links rastreados: /r/<slug> vira a rota da API; o c fica por último para o visitante não trocá-lo
 	@link path_regexp slug ^/r/([a-z0-9-]{3,40})/?$
 	rewrite @link /php-seed/r?{query}&c={re.slug.1}
@@ -12,4 +21,21 @@ www.flexbot.pro {
 
 zap.flexbot.pro {
 	reverse_proxy evolution:8080
+}
+
+# Domínio do cliente: só os links dele. App e API não respondem aqui.
+https:// {
+	tls {
+		on_demand
+	}
+	@link path_regexp slug ^/([a-z0-9-]{3,40})/?$
+	handle @link {
+		rewrite * /php-seed/r?{query}&c={re.slug.1}
+		reverse_proxy apache:80 {
+			header_up X-Flexbot-Dominio {host}
+		}
+	}
+	handle {
+		respond "Esta página não existe." 404
+	}
 }
