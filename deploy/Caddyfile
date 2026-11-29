@@ -31,7 +31,7 @@ flexbot.pro {
 	@link path_regexp slug ^/r/([a-z0-9-]{3,40})/?$
 	rewrite @link /php-seed/r?{query}&c={re.slug.1}
 	# página da bio
-	@bio path_regexp pagina ^/b/([a-z0-9-]{3,30})/?$
+	@bio path_regexp pagina ^/b/([A-Za-z0-9-]{3,30})/?$
 	rewrite @bio /php-seed/b?{query}&p={re.pagina.1}
 	reverse_proxy apache:80
 }
