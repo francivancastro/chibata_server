@@ -30,6 +30,9 @@ flexbot.pro {
 	# links rastreados: /r/<slug> vira a rota da API; o c fica por último para o visitante não trocá-lo
 	@link path_regexp slug ^/r/([a-z0-9-]{3,40})/?$
 	rewrite @link /php-seed/r?{query}&c={re.slug.1}
+	# página da bio
+	@bio path_regexp pagina ^/b/([a-z0-9-]{3,30})/?$
+	rewrite @bio /php-seed/b?{query}&p={re.pagina.1}
 	reverse_proxy apache:80
 }
 
@@ -41,7 +44,7 @@ zap.flexbot.pro {
 	reverse_proxy evolution:8080
 }
 
-# Domínio do cliente: só os links dele. App e API não respondem aqui.
+# Domínio do cliente: só os links e a página da bio dele. App e API não respondem aqui.
 https:// {
 	tls {
 		on_demand
@@ -50,6 +53,18 @@ https:// {
 	@link path_regexp slug ^/(?:r/)?([a-z0-9-]{3,40})/?$
 	handle @link {
 		rewrite * /php-seed/r?{query}&c={re.slug.1}
+		reverse_proxy apache:80 {
+			header_up X-Flexbot-Dominio {host}
+		}
+	}
+	# a raiz é a página da bio do dono do domínio
+	handle / {
+		rewrite * /php-seed/b?{query}
+		reverse_proxy apache:80 {
+			header_up X-Flexbot-Dominio {host}
+		}
+	}
+	handle /php-seed/bio/foto {
 		reverse_proxy apache:80 {
 			header_up X-Flexbot-Dominio {host}
 		}
