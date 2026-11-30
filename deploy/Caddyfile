@@ -1,0 +1,63 @@
+{
+	# domínios dos clientes: certificado só para domínio que provou a posse
+	on_demand_tls {
+		ask http://127.0.0.1:9180/
+	}
+}
+
+# Só o Caddy alcança. O sim é o cabeçalho: erro do sistema, rota ausente e banco fora respondem 200 sem ele.
+http://127.0.0.1:9180 {
+	bind 127.0.0.1
+	rewrite * /php-seed/dominio/permitido?{query}
+	reverse_proxy apache:80 {
+		header_up -X-Forwarded-For
+		header_up -X-Forwarded-Host
+		header_up -X-Forwarded-Proto
+		@sim header X-Flexbot-Permitido 1
+		handle_response @sim {
+			respond 200
+		}
+		handle_response {
+			respond 403
+		}
+	}
+}
+
+flexbot.pro {
+	encode gzip
+	# só o bloco dos domínios dos clientes escreve este cabeçalho
+	request_header -X-Flexbot-Dominio
+	# links rastreados: /r/<slug> vira a rota da API; o c fica por último para o visitante não trocá-lo
+	@link path_regexp slug ^/r/([a-z0-9-]{3,40})/?$
+	rewrite @link /php-seed/r?{query}&c={re.slug.1}
+	# página da bio
+	@bio path_regexp pagina ^/b/([A-Za-z0-9-]{3,30})/?$
+	rewrite @bio /php-seed/b?{query}&p={re.pagina.1}
+	reverse_proxy apache:80
+}
+
+www.flexbot.pro {
+	redir https://flexbot.pro{uri} permanent
+}
+
+zap.flexbot.pro {
+	reverse_proxy evolution:8080
+}
+
+# Domínio do cliente: só os links dele. App e API não respondem aqui.
+https:// {
+	tls {
+		on_demand
+	}
+	# o /r/ é opcional: quem troca só o domínio de um link antigo também chega
+	@link path_regexp slug ^/(?:r/)?([a-z0-9-]{3,40})/?$
+	handle @link {
+		rewrite * /php-seed/r?{query}&c={re.slug.1}
+		reverse_proxy apache:80 {
+			header_up X-Flexbot-Dominio {host}
+		}
+	}
+	handle {
+		respond "Esta página não existe." 404
+	}
+}

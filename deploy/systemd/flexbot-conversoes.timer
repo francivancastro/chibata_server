@@ -1,0 +1,10 @@
+[Unit]
+Description=Flexbot: vendas para Meta e TikTok, a cada minuto
+
+[Timer]
+OnCalendar=*-*-* *:*:00
+AccuracySec=5s
+Unit=flexbot-tarefas@conversoes.service
+
+[Install]
+WantedBy=timers.target

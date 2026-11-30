@@ -1,0 +1,10 @@
+[Unit]
+Description=Flexbot: tokens do Instagram e limpeza, uma vez por dia
+
+[Timer]
+OnCalendar=*-*-* 07:17:00
+Persistent=true
+Unit=flexbot-tarefas@diaria.service
+
+[Install]
+WantedBy=timers.target
