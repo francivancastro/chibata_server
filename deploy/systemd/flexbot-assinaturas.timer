@@ -1,0 +1,11 @@
+[Unit]
+Description=Flexbot: renovação de assinaturas (todo dia 09:00 America/Belem)
+
+[Timer]
+# VPS em UTC: 12:00 UTC = 09:00 em Belém (sem horário de verão)
+OnCalendar=*-*-* 12:00:00 UTC
+Persistent=true
+Unit=flexbot-tarefas@assinaturas.service
+
+[Install]
+WantedBy=timers.target
