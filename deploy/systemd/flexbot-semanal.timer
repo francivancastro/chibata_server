@@ -1,0 +1,11 @@
+[Unit]
+Description=Flexbot: resumo semanal por e-mail para o CEO (segunda 08:00 America/Belem)
+
+[Timer]
+# VPS em UTC: 11:00 UTC = 08:00 em Belém
+OnCalendar=Mon *-*-* 11:00:00 UTC
+Persistent=true
+Unit=flexbot-tarefas@semanal.service
+
+[Install]
+WantedBy=timers.target
