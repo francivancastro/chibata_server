@@ -78,14 +78,16 @@ services:
   # Código em chibata/telegram-conta (rsync para /opt/chibata/telegram-conta). Sem porta pública: só o apache fala com ele.
   # Segredos em /opt/chibata/.env: TELEGRAM_API_ID e TELEGRAM_API_HASH (my.telegram.org), TELEGRAM_CONTA_API_KEY
   # (a mesma no backend/.env) e TELEGRAM_CONTA_CHAVE (chave Fernet que cifra as sessões; perder = todos reconectam).
+  # Só sobe com: docker compose --profile telegram-conta up -d --build telegram-conta
   telegram-conta:
+    profiles: [telegram-conta]
     build: ./telegram-conta
     restart: always
     environment:
-      TELEGRAM_API_ID: ${TELEGRAM_API_ID:?defina TELEGRAM_API_ID em /opt/chibata/.env}
-      TELEGRAM_API_HASH: ${TELEGRAM_API_HASH:?defina TELEGRAM_API_HASH em /opt/chibata/.env}
-      TELEGRAM_CONTA_API_KEY: ${TELEGRAM_CONTA_API_KEY:?defina TELEGRAM_CONTA_API_KEY em /opt/chibata/.env}
-      TELEGRAM_CONTA_CHAVE: ${TELEGRAM_CONTA_CHAVE:?defina TELEGRAM_CONTA_CHAVE em /opt/chibata/.env}
+      TELEGRAM_API_ID: ${TELEGRAM_API_ID:-}
+      TELEGRAM_API_HASH: ${TELEGRAM_API_HASH:-}
+      TELEGRAM_CONTA_API_KEY: ${TELEGRAM_CONTA_API_KEY:-}
+      TELEGRAM_CONTA_CHAVE: ${TELEGRAM_CONTA_CHAVE:-}
     volumes:
       - telegram_conta:/dados
 
