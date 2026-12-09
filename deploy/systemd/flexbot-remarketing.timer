@@ -1,0 +1,11 @@
+[Unit]
+Description=Flexbot: tarefas de minuto (remarketing, grupos VIP, notificações e envios agendados)
+
+[Timer]
+# segundo 15: não coincide com conversões (:00) e comentários (:30)
+OnCalendar=*-*-* *:*:15
+AccuracySec=5s
+Unit=flexbot-tarefas@remarketing.service
+
+[Install]
+WantedBy=timers.target
