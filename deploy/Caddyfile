@@ -33,6 +33,15 @@ flexbot.pro {
 	# página da bio
 	@bio path_regexp pagina ^/b/([A-Za-z0-9-]{3,30})/?$
 	rewrite @bio /php-seed/b?{query}&p={re.pagina.1}
+	# MCP para IA que só aceita endereço (ChatGPT): /mcp/<token> vira o cabeçalho Authorization.
+	# O Apache e o PHP nunca veem o token na URL; este Caddy não grava log de acesso.
+	# handle: o rewrite roda antes do request_header e o filtro deixaria de casar
+	@mcptoken path_regexp mcptk ^/mcp/(fbk_[0-9a-f]{40})/?$
+	handle @mcptoken {
+		request_header Authorization "Bearer {re.mcptk.1}"
+		rewrite * /php-seed/mcp
+		reverse_proxy apache:80
+	}
 	# service worker do push mora em /chibata/sw.js mas cuida do site inteiro (o Apache não tem mod_headers)
 	header /chibata/sw.js {
 		Service-Worker-Allowed "/"
