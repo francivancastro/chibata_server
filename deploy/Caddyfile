@@ -33,6 +33,11 @@ flexbot.pro {
 	# página da bio
 	@bio path_regexp pagina ^/b/([A-Za-z0-9-]{3,30})/?$
 	rewrite @bio /php-seed/b?{query}&p={re.pagina.1}
+	# service worker do push mora em /chibata/sw.js mas cuida do site inteiro (o Apache não tem mod_headers)
+	header /chibata/sw.js {
+		Service-Worker-Allowed "/"
+		Cache-Control "no-cache"
+	}
 	reverse_proxy apache:80
 }
 
