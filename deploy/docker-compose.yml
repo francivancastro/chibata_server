@@ -25,6 +25,27 @@ services:
       - mysqldb
       - redis-server
 
+  # Fila de atendimento: bin/atendentes.sh mantém FILA_ATENDENTES (backend/.env, padrão 8) processos que respondem os leads.
+  # Precisa da migração 105 e do código da fila. Só sobe com: docker compose --profile fila up -d --build atendente
+  # Os processos guardam o código na memória: depois de cada deploy do backend, docker compose --profile fila restart atendente
+  atendente:
+    profiles: [fila]
+    build:
+      context: .
+      dockerfile: php84-apache-dockerfile
+    restart: always
+    user: www-data # arquivos de log criados aqui continuam graváveis pelo Apache
+    working_dir: /var/www/html/php-seed
+    command: bash bin/atendentes.sh
+    stop_grace_period: 90s # cada processo termina a mensagem que está atendendo
+    mem_limit: 896m
+    volumes:
+      - ./html:/var/www/html
+      - ./php-prod.ini:/usr/local/etc/php/conf.d/zz-prod.ini:ro
+    depends_on:
+      - mysqldb
+      - redis-server
+
   mysqldb:
     image: mysql:5.7
     restart: always
